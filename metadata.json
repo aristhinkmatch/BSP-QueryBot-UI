@@ -1,0 +1,8 @@
+
+{
+  "name": "InsightBot",
+  "description": "An intelligent chat interface for querying your business data, featuring rich visualizations, data lineage tracking, and a highly interactive, responsive UI.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}

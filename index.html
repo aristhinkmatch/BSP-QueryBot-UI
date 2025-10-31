@@ -1,0 +1,201 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InsightBot – Tanyakan apa saja pada perusahaan Anda</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            /* Light Mode - Premium Corporate Palette */
+            --bg: #FAFBFC;
+            --surface: #FFFFFF;
+            --surface-secondary: #F7F8FA;
+            --surface-elevated: #FFFFFF;
+            --text-primary: #0F172A;
+            --text-secondary: #475569;
+            --text-tertiary: #94A3B8;
+            --border: #E2E8F0;
+            --border-subtle: #F1F5F9;
+
+            --user-bubble-bg: #F0F7FF;
+            --user-bubble-text: #1E40AF;
+        }
+
+        html.dark {
+            /* Dark Mode - Executive Premium Palette */
+            --bg-main: #0A0E1A;
+            --surface: #131825;
+            --surface-secondary: #1A2235;
+            --surface-elevated: #1E2738;
+            --text-primary: #F8FAFC;
+            --text-secondary: #CBD5E1;
+            --text-tertiary: #64748B;
+            --border: #1E2738;
+            --border-subtle: #1A2235;
+
+            --user-bubble-bg: #1E293B;
+            --user-bubble-text: #E0E7FF;
+        }
+
+        /* Premium Brand Colors - Corporate Identity */
+        :root, html.dark {
+            --accent-primary: #0EA5E9;
+            --accent-primary-hover: #0284C7;
+            --accent-secondary: #8B5CF6;
+            --accent-gold: #F59E0B;
+            --success: #10B981;
+            --success-subtle: #D1FAE5;
+            --warning: #F59E0B;
+            --warning-subtle: #FEF3C7;
+            --error: #EF4444;
+            --error-subtle: #FEE2E2;
+            --info: #3B82F6;
+
+            /* Premium Shadows */
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --shadow-glow: 0 0 20px rgba(14, 165, 233, 0.15);
+        }
+
+        /* Premium Glassmorphism Effect */
+        .glass-effect {
+            backdrop-filter: blur(12px) saturate(180%);
+            background: rgba(255, 255, 255, 0.85);
+        }
+
+        html.dark .glass-effect {
+            background: rgba(19, 24, 37, 0.85);
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        // Light mode colors
+                        'bg-light': 'var(--bg)',
+                        'surface-light': 'var(--surface)',
+                        'surface-secondary': 'var(--surface-secondary)',
+                        'surface-elevated': 'var(--surface-elevated)',
+                        'text-primary': 'var(--text-primary)',
+                        'text-secondary': 'var(--text-secondary)',
+                        'text-tertiary': 'var(--text-tertiary)',
+                        'border-light': 'var(--border)',
+                        'border-subtle': 'var(--border-subtle)',
+
+                        // Dark mode colors (used by dark: modifier)
+                        'dark-bg-main': 'var(--bg-main)',
+                        'dark-surface': 'var(--surface)',
+                        'dark-surface-secondary': 'var(--surface-secondary)',
+                        'dark-surface-elevated': 'var(--surface-elevated)',
+                        'text-primary-dark': 'var(--text-primary)',
+                        'text-secondary-dark': 'var(--text-secondary)',
+                        'text-tertiary-dark': 'var(--text-tertiary)',
+                        'border-dark': 'var(--border)',
+                        'border-subtle-dark': 'var(--border-subtle)',
+
+                        // Premium Brand Colors
+                        'accent-primary': 'var(--accent-primary)',
+                        'accent-primary-hover': 'var(--accent-primary-hover)',
+                        'accent-secondary': 'var(--accent-secondary)',
+                        'accent-gold': 'var(--accent-gold)',
+                        'accent-cyan': 'var(--accent-primary)',
+                        'user-bubble': 'var(--user-bubble-bg)',
+                        'user-bubble-text': 'var(--user-bubble-text)',
+
+                        'success': 'var(--success)',
+                        'success-subtle': 'var(--success-subtle)',
+                        'warning': 'var(--warning)',
+                        'warning-subtle': 'var(--warning-subtle)',
+                        'error': 'var(--error)',
+                        'error-subtle': 'var(--error-subtle)',
+                        'info': 'var(--info)',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        display: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    fontSize: {
+                        'xs': ['0.75rem', { lineHeight: '1rem', letterSpacing: '0.01em' }],
+                        'sm': ['0.875rem', { lineHeight: '1.25rem', letterSpacing: '0.01em' }],
+                        'base': ['1rem', { lineHeight: '1.5rem', letterSpacing: '0' }],
+                        'lg': ['1.125rem', { lineHeight: '1.75rem', letterSpacing: '-0.01em' }],
+                        'xl': ['1.25rem', { lineHeight: '1.75rem', letterSpacing: '-0.01em' }],
+                        '2xl': ['1.5rem', { lineHeight: '2rem', letterSpacing: '-0.02em' }],
+                        '3xl': ['1.875rem', { lineHeight: '2.25rem', letterSpacing: '-0.02em' }],
+                    },
+                    keyframes: {
+                        'slide-in': {
+                            '0%': { opacity: '0', transform: 'translateY(10px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        'slide-in-right': {
+                            '0%': { opacity: '0', transform: 'translateX(20px)' },
+                            '100%': { opacity: '1', transform: 'translateX(0)' },
+                        },
+                        'fade-in': {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        'pulse-mic': {
+                            '0%, 100%': { opacity: '1', transform: 'scale(1)' },
+                            '50%': { opacity: '0.8', transform: 'scale(0.95)' },
+                        },
+                        'glow': {
+                            '0%, 100%': { boxShadow: '0 0 20px rgba(14, 165, 233, 0.2)' },
+                            '50%': { boxShadow: '0 0 30px rgba(14, 165, 233, 0.4)' },
+                        },
+                    },
+                    animation: {
+                        'slide-in': 'slide-in 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
+                        'slide-in-right': 'slide-in-right 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
+                        'fade-in': 'fade-in 0.6s ease-out',
+                        'pulse-mic': 'pulse-mic 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'glow': 'glow 3s ease-in-out infinite',
+                    },
+                    boxShadow: {
+                        'sm': 'var(--shadow-sm)',
+                        'md': 'var(--shadow-md)',
+                        'lg': 'var(--shadow-lg)',
+                        'xl': 'var(--shadow-xl)',
+                        'glow': 'var(--shadow-glow)',
+                        'glow-cyan': '0 0 20px rgba(14, 165, 233, 0.3)',
+                        'premium': '0 8px 32px rgba(0, 0, 0, 0.08)',
+                        'premium-lg': '0 12px 48px rgba(0, 0, 0, 0.12)',
+                    },
+                    backdropBlur: {
+                        'xs': '2px',
+                        'sm': '4px',
+                        'md': '12px',
+                        'lg': '16px',
+                    },
+                },
+            },
+            plugins: [],
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script type="importmap">
+    {
+      "imports": {
+        "@google/genai": "https://aistudiocdn.com/google-genai-v0.15.0/dist/index.js",
+        "react": "https://aistudiocdn.com/react@^19.2.0",
+        "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
+        "react/": "https://aistudiocdn.com/react@^19.2.0/"
+      }
+    }
+    </script>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body class="bg-bg-light dark:bg-dark-bg-main antialiased">
+    <div id="root"></div>
+    <script type="module" src="/index.tsx"></script>
+</body>
+</html>
