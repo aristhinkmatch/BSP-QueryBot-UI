@@ -1,6 +1,5 @@
-
 import { GoogleGenAI, LiveServerMessage, Modality, Blob as GenAIBlob } from '@google/genai';
-import { BotMessageData } from '../types';
+import { BotMessageData, SummaryPart } from '../types';
 
 // Fix: The LiveSession type is not exported from the @google/genai library.
 // Define a local interface based on its usage within this file.
@@ -88,7 +87,7 @@ export class LiveSessionManager {
     private audioPlaybackSources = new Set<AudioBufferSourceNode>();
 
     constructor(private callbacks: LiveSessionCallbacks) {
-        const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
+        const apiKey = (import.meta as any).env?.VITE_GEMINI_API_KEY;
         if (!apiKey || apiKey === 'PLACEHOLDER_API_KEY') {
             console.error('⚠️ Gemini API Key is not configured. Please add VITE_GEMINI_API_KEY to your .env.local file');
         }
@@ -295,8 +294,178 @@ export class LiveSessionManager {
     }
 }
 
+// Backend API integration for voice queries
+interface BackendVoiceResponse {
+  voice_response: {
+    summary: string;
+    key_metrics?: Array<{
+      title: string;
+      value: string;
+      change?: string;
+      change_type?: 'increase' | 'decrease';
+    }>;
+    action_items?: string[];
+    rag_context?: string[];
+    domain_suggestions?: string[];
+    related_queries?: string[];
+    processing_time_ms: number;
+    confidence_score: number;
+    tags?: string[];
+  };
+  original_response: {
+    natural_language_query: string;
+    generated_sql: string;
+    result: string;
+    rag_enhanced?: boolean;
+  };
+  query_id?: number;
+}
 
-// --- Original Mock Text Service ---
+interface VoiceQueryRequest {
+  transcribed_text: string;
+  original_audio_duration?: number;
+  voice_confidence_score?: number;
+  domain_context?: string;
+  session_id?: string;
+  user_id?: string;
+  language?: string;
+  transcription_timestamp: string;
+}
+
+class BackendApiService {
+  private baseUrl: string;
+  private apiKey: string | null = null;
+
+  constructor() {
+    this.baseUrl = (import.meta as any).env?.VITE_BACKEND_API_URL || '';
+    this.apiKey = (import.meta as any).env?.VITE_BACKEND_API_KEY || null;
+  }
+
+  async processVoiceQuery(
+    transcribedText: string,
+    options: {
+      sessionId?: string;
+      domainContext?: string;
+      voiceConfidence?: number;
+      audioDuration?: number;
+      language?: string;
+    } = {}
+  ): Promise<BotMessageData> {
+    try {
+      if (!this.baseUrl) {
+        throw new Error('Backend API URL not configured');
+      }
+
+      const voiceRequest: VoiceQueryRequest = {
+        transcribed_text: transcribedText,
+        original_audio_duration: options.audioDuration,
+        voice_confidence_score: options.voiceConfidence,
+        domain_context: options.domainContext,
+        session_id: options.sessionId,
+        language: options.language || 'id',
+        transcription_timestamp: new Date().toISOString(),
+      };
+
+      const response = await fetch(`${this.baseUrl}/voice/query`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(this.apiKey && { 'Authorization': `Bearer ${this.apiKey}` })
+        },
+        body: JSON.stringify(voiceRequest),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Backend API error: ${response.status}`);
+      }
+
+      const backendResponse: BackendVoiceResponse = await response.json();
+      return this.transformBackendResponse(backendResponse);
+
+    } catch (error) {
+      console.warn('Backend API unavailable, falling back to mock responses:', error);
+      throw error; // Let the caller handle fallback
+    }
+  }
+
+  private transformBackendResponse(backendResponse: BackendVoiceResponse): BotMessageData {
+    const { voice_response } = backendResponse;
+
+    // Create summary parts compatible with existing structure
+    const summaryParts: SummaryPart[] = [
+      { type: 'text', value: voice_response.summary }
+    ];
+
+    // Add key metrics if available
+    if (voice_response.key_metrics && voice_response.key_metrics.length > 0) {
+      voice_response.key_metrics.forEach(metric => {
+        summaryParts.push({
+          type: 'metric',
+          value: metric.value,
+          unit: '',
+          change: metric.change_type === 'decrease' ? 'decrease' : 'increase',
+          bold: true
+        });
+      });
+    }
+
+    // Determine context type
+    let contextType: 'numeric' | 'financial' | 'map' | 'chart' | 'list' | 'none' = 'none';
+    let contextData: any = undefined;
+
+    if (voice_response.key_metrics) {
+      if (voice_response.key_metrics.length === 1) {
+        contextType = 'financial';
+        const metric = voice_response.key_metrics[0];
+        contextData = {
+          kpi: {
+            title: metric.title,
+            value: metric.value,
+            variance: metric.change,
+            varianceType: metric.change_type,
+            target: 'Target data'
+          }
+        };
+      } else {
+        contextType = 'numeric';
+        contextData = {
+          kpis: voice_response.key_metrics.map(metric => ({
+            title: metric.title,
+            value: metric.value,
+            variance: metric.change,
+            varianceType: metric.change_type,
+            target: 'Target data'
+          }))
+        };
+      }
+    }
+
+    return {
+      summaryParts,
+      quickActions: [
+        ...(voice_response.action_items || []),
+        ...(voice_response.domain_suggestions || []).slice(0, 3)
+      ],
+      contextType,
+      contextData,
+      dataLineage: {
+        source: `Backend API (Query #${backendResponse.query_id || 'N/A'})`,
+        lastUpdate: new Date().toLocaleTimeString('id-ID'),
+        access: 'Enhanced via Voice Processing'
+      },
+      aiSuggestions: [
+        ...(voice_response.related_queries || []),
+        ...(voice_response.domain_suggestions || []).slice(0, 2)
+      ],
+      anomaly: voice_response.confidence_score < 0.7 ? {
+        level: 'warning',
+        message: `Confidence score rendah (${Math.round(voice_response.confidence_score * 100)}%). Coba artikulasikan pertanyaan dengan lebih jelas.`
+      } : undefined
+    };
+  }
+}
+
+// --- Original Mock Text Service (Enhanced with Backend Integration) ---
 
 const responses: { [key: string]: Omit<BotMessageData, 'recentQueries'> } = {
     default: {
@@ -343,12 +512,57 @@ const responses: { [key: string]: Omit<BotMessageData, 'recentQueries'> } = {
     },
 };
 
-export const askInsightBot = (prompt: string): Promise<BotMessageData> => {
+// Backend service instance
+const backendApiService = new BackendApiService();
+
+export const askInsightBot = async (prompt: string, options: {
+  isVoiceQuery?: boolean;
+  sessionId?: string;
+  domainContext?: string;
+  voiceConfidence?: number;
+  audioDuration?: number;
+} = {}): Promise<BotMessageData> => {
+  try {
+    // If it's a voice query and backend is available, use backend API
+    if (options.isVoiceQuery && options.sessionId) {
+      try {
+        return await backendApiService.processVoiceQuery(prompt, options);
+      } catch (error) {
+        console.warn('Voice query failed, falling back to mock response');
+        // Continue to fallback below
+      }
+    }
+
+    // Fallback to mock responses for non-voice queries or failed voice queries
     return new Promise(resolve => {
-        setTimeout(() => {
-            const key = prompt.toLowerCase().trim().replace('?', '');
-            const response = responses[key] || responses.default;
-            resolve(response as BotMessageData);
-        }, 1200);
+      setTimeout(() => {
+        const key = prompt.toLowerCase().trim().replace('?', '');
+        const response = responses[key] || responses.default;
+        resolve(response as BotMessageData);
+      }, 1200);
     });
+  } catch (error) {
+    console.error('Error in askInsightBot:', error);
+    
+    // Return error response in expected format
+    return {
+      summaryParts: [{ type: 'text', value: 'Maaf, terjadi kesalahan saat memproses permintaan Anda.' }],
+      quickActions: ['Coba lagi', 'Gunakan pertanyaan yang berbeda'],
+      contextType: 'none',
+      dataLineage: {
+        source: 'Error Handler',
+        lastUpdate: new Date().toLocaleTimeString('id-ID'),
+        access: 'Error state'
+      },
+      aiSuggestions: [
+        'Periksa koneksi internet',
+        'Coba pertanyaan yang lebih sederhana',
+        'Ganti ke mode teks'
+      ],
+      anomaly: {
+        level: 'error',
+        message: 'Terjadi kesalahan saat memproses permintaan'
+      }
+    };
+  }
 };

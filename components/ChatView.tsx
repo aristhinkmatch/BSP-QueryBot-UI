@@ -84,7 +84,14 @@ const ChatView: React.FC<ChatViewProps> = ({
         onNewBotMessage(null); // Clear context while loading
 
         try {
-            const botResponseData: BotMessageData = await askInsightBot(prompt);
+            // For voice queries, pass additional options for backend integration
+            const isVoiceQuery = liveTranscript?.user && liveTranscript.user.trim() === prompt.trim();
+            const botResponseData: BotMessageData = await askInsightBot(prompt, {
+                isVoiceQuery,
+                sessionId: 'session_' + Date.now(), // TODO: Use actual session ID
+                domainContext: activeDomain.id,
+                voiceConfidence: isVoiceQuery ? 0.9 : undefined // TODO: Use actual confidence score
+            });
             const botMessage: Message = {
                 id: Date.now() + 1,
                 sender: Sender.Bot,

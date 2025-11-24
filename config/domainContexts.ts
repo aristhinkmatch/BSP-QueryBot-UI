@@ -1,4 +1,4 @@
-// Domain-specific context configurations for InsightBot
+// BSP Domain-specific context configurations for Palm Plantation Intelligence
 
 export interface DomainContext {
     id: string;
@@ -9,154 +9,176 @@ export interface DomainContext {
     sampleQueries: string[];
     contextPrompt: string; // System prompt for AI
     quickInsights: string[];
+    bspDomain: 'produksi' | 'biaya_efisiensi' | 'sdm_lapangan' | 'peta_lahan' | 'irigasi_cuaca' | 'laporan' | 'beranda';
 }
 
 export const domainContexts: DomainContext[] = [
     {
-        id: 'home',
-        name: 'Beranda',
+        id: 'beranda',
+        name: 'Beranda BSP',
         icon: '🏠',
-        description: 'Dashboard overview dan insights umum',
-        welcomeMessage: 'Selamat datang di InsightBot! Tanyakan apa saja tentang data bisnis Anda.',
+        description: 'Dashboard overview plantations dan intelijen bisnis',
+        welcomeMessage: 'Selamat datang di BSP QueryBot AI! Sistem kecerdasan buatan untuk plantations PT Bakrie Sumatera. Tanyakan tentang data produksi, efisiensi, dan performance estates.',
         sampleQueries: [
-            'Tampilkan overview performa bulan ini',
-            'Apa insight utama dari data terkini?',
-            'Bandingkan performa dengan bulan lalu',
-            'Highlight pencapaian terbaik minggu ini'
+            'Tampilkan overview performa estates hari ini',
+            'Apa insight kunci dari data produksi terkini?',
+            'Bandingkan achievement vs budget bulan ini',
+            'Alert dan anomali apa yang perlu perhatian?',
+            'Rekomendasi strategis untuk improve performance'
         ],
-        contextPrompt: 'You are InsightBot, a business intelligence assistant. Provide comprehensive insights about overall business performance.',
+        contextPrompt: 'You are BSP QueryBot AI, specialized for PT Bakrie Sumatera Plantation intelligence. Focus on TBS production, CPO/PK yields, budget achievement, estate performance, and operational insights. Respond in Indonesian and English as appropriate.',
         quickInsights: [
-            'Performa Overall',
-            'Tren Terkini',
-            'Anomali Terdeteksi',
-            'Rekomendasi Aksi'
-        ]
+            'Performance Overview',
+            'Budget Achievement',
+            'Production Alerts',
+            'Strategic Insights',
+            'Estate Rankings'
+        ],
+        bspDomain: 'beranda'
     },
     {
-        id: 'production',
-        name: 'Produksi',
-        icon: '🌾',
-        description: 'Analisis hasil TBS dan produktivitas',
-        welcomeMessage: 'Mode Produksi aktif. Tanyakan tentang hasil panen, produktivitas, dan analisis yield.',
+        id: 'produksi',
+        name: 'Produksi TBS',
+        icon: '🌴',
+        description: 'Analisis produksi TBS dari home ground & third party',
+        welcomeMessage: 'Mode Produksi TBS aktif. Monitor hasil panen dari own plantation vs third party, analisis efisiensi processing, dan optimasi yield.',
         sampleQueries: [
-            'Berapa hasil TBS bulan ini vs anggaran?',
-            'Tampilkan produktivitas per blok',
-            'Analisis tren panen 6 bulan terakhir',
-            'Blok mana yang underperform?',
-            'Prediksi hasil panen bulan depan'
+            'Berapa total TBS diterima hari ini dari home ground vs third party?',
+            'Efisiensi processing TBS bagaimana dibanding target 75%?',
+            'Estate mana yang over/underperform dalam TBS yield?',
+            'Trend produksi TBS 3 bulan terakhir dan forecast?',
+            'Optimalisasi mix TBS: own vs third party untuk cost efficiency?',
+            'Analisis CPO & PK yield per estate dengan benchmark industry'
         ],
-        contextPrompt: 'You are analyzing production data for a palm oil plantation. Focus on TBS yield, productivity metrics, harvest trends, and block-level performance.',
+        contextPrompt: 'You are analyzing TBS (Tandan Buah Segar) production data for palm oil plantation. Focus on TBS reception from home ground and third-party sources, processing efficiency, FFB to CPO/PK conversion yields, and estate-level performance optimization.',
         quickInsights: [
-            'Hasil TBS Terkini',
-            'Top Performing Blocks',
-            'Yield vs Target',
-            'Tren Produktivitas'
-        ]
+            'TBS Daily Summary',
+            'Source Mix Analysis',
+            'Processing Efficiency',
+            'Yield Optimization',
+            'Estate Performance'
+        ],
+        bspDomain: 'produksi'
     },
     {
-        id: 'irrigation',
-        name: 'Irigasi & Cuaca',
-        icon: '💧',
-        description: 'Manajemen air dan analisis cuaca',
-        welcomeMessage: 'Mode Irigasi & Cuaca aktif. Analisis data curah hujan, irigasi, dan dampaknya.',
-        sampleQueries: [
-            'Bagaimana curah hujan mempengaruhi yield?',
-            'Tampilkan pola irigasi optimal',
-            'Prediksi cuaca minggu depan',
-            'Blok mana yang butuh irigasi tambahan?',
-            'Analisis water stress index'
-        ],
-        contextPrompt: 'You are analyzing irrigation and weather data. Focus on rainfall patterns, irrigation efficiency, water management, and weather impact on crops.',
-        quickInsights: [
-            'Status Curah Hujan',
-            'Efisiensi Irigasi',
-            'Prediksi Cuaca',
-            'Rekomendasi Water Mgmt'
-        ]
-    },
-    {
-        id: 'cost',
+        id: 'biaya_efisiensi',
         name: 'Biaya & Efisiensi',
         icon: '💰',
-        description: 'Analisis biaya operasional dan efisiensi',
-        welcomeMessage: 'Mode Biaya & Efisiensi aktif. Analisis pengeluaran, ROI, dan optimasi biaya.',
+        description: 'Analisis budget vs actual dan cost optimization',
+        welcomeMessage: 'Mode Biaya & Efisiensi aktif. Monitor budget achievement FFB/CPO/PK, variance analysis, dan cost optimization opportunities.',
         sampleQueries: [
-            'Breakdown biaya operasional bulan ini',
-            'ROI per blok bagaimana?',
-            'Identifikasi area pemborosan biaya',
-            'Bandingkan cost efficiency vs kompetitor',
-            'Rekomendasi optimasi budget'
+            'Budget achievement FFB, CPO, PK bulan ini vs target?',
+            'Variance analysis: mana yang over/under budget dan penyebabnya?',
+            'Cost per ton TBS processing per estate - mana paling efisien?',
+            'ROI analysis untuk masing-masing estate dan improvement opportunities',
+            'Forecasting budget untuk 3 bulan ke depan dengan trend analysis',
+            'Identifikasi cost saving opportunities tanpa menurunkan quality'
         ],
-        contextPrompt: 'You are analyzing cost and efficiency data. Focus on operational costs, ROI, budget optimization, cost per unit, and efficiency metrics.',
+        contextPrompt: 'You are analyzing budget vs actual performance and cost efficiency for palm oil plantation. Focus on FFB/CPO/PK budget achievement, variance analysis, cost optimization, and financial performance metrics.',
         quickInsights: [
-            'Total Biaya Operasional',
-            'ROI per Area',
-            'Efisiensi vs Target',
-            'Peluang Penghematan'
-        ]
+            'Budget Achievement',
+            'Variance Analysis',
+            'Cost Efficiency',
+            'ROI Optimization',
+            'Financial Forecast'
+        ],
+        bspDomain: 'biaya_efisiensi'
     },
     {
-        id: 'hr',
+        id: 'sdm_lapangan',
         name: 'SDM Lapangan',
-        icon: '👷',
-        description: 'Manajemen tenaga kerja dan produktivitas',
-        welcomeMessage: 'Mode SDM Lapangan aktif. Analisis produktivitas pekerja, kehadiran, dan manajemen tim.',
+        icon: '👷‍♂️',
+        description: 'Manajemen productivity dan efisiensi tenaga kerja',
+        welcomeMessage: 'Mode SDM Lapangan aktif. Analisis produktivitas pekerja, attendance, efisiensi harvest team, dan workforce optimization.',
         sampleQueries: [
-            'Produktivitas tim panen minggu ini',
-            'Analisis absensi dan kehadiran',
-            'Tim mana yang paling efisien?',
-            'Kebutuhan tenaga kerja tambahan',
-            'Training needs analysis'
+            'Produktivitas harvest team per estate - mana yang paling efisien?',
+            'Attendance rate dan absenteism analysis dalam 30 hari terakhir',
+            'Worker productivity trends: ada improvement atau decline?',
+            'Training needs assessment berdasarkan performance gaps',
+            'Optimal workforce allocation untuk maximize TBS yield',
+            'Cost per worker dan productivity ratio per estate'
         ],
-        contextPrompt: 'You are analyzing human resources data for field workers. Focus on worker productivity, attendance, team efficiency, labor costs, and workforce optimization.',
+        contextPrompt: 'You are analyzing field workforce productivity and efficiency. Focus on harvest team performance, worker attendance, productivity metrics, labor costs, and workforce optimization strategies.',
         quickInsights: [
-            'Produktivitas Pekerja',
-            'Tingkat Kehadiran',
-            'Efisiensi Tim',
-            'Kebutuhan Training'
-        ]
+            'Worker Productivity',
+            'Attendance Analysis',
+            'Team Efficiency',
+            'Training Needs',
+            'Workforce ROI'
+        ],
+        bspDomain: 'sdm_lapangan'
     },
     {
-        id: 'map',
+        id: 'irigasi_cuaca',
+        name: 'Irigasi & Cuaca',
+        icon: '🌧️',
+        description: 'Manajemen air dan weather impact analysis',
+        welcomeMessage: 'Mode Irigasi & Cuaca aktif. Analisis weather impact terhadap TBS yield, water management, dan irrigation optimization.',
+        sampleQueries: [
+            'Bagaimana weather patterns 30 hari terakhir mempengaruhi TBS yield?',
+            'Water stress index per estate dan correlation dengan production',
+            'Efektivitas irrigation system - ada yang perlu maintenance?',
+            'Rainfall forecasting dan impact terhadap harvest schedule',
+            'Blok mana yang paling vulnerable terhadap weather changes?',
+            'Optimal irrigation scheduling berdasarkan weather forecast'
+        ],
+        contextPrompt: 'You are analyzing irrigation and weather data impact on palm oil production. Focus on weather correlation with TBS yields, water management efficiency, irrigation system performance, and weather-based operational recommendations.',
+        quickInsights: [
+            'Weather Impact',
+            'Water Management',
+            'Irrigation Efficiency',
+            'Rainfall Forecast',
+            'Risk Assessment'
+        ],
+        bspDomain: 'irigasi_cuaca'
+    },
+    {
+        id: 'peta_lahan',
         name: 'Peta Lahan',
-        icon: '📍',
-        description: 'Visualisasi geografis dan analisis spasial',
-        welcomeMessage: 'Mode Peta Lahan aktif. Analisis data geografis, layout blok, dan distribusi spasial.',
+        icon: '🗺️',
+        description: 'Geographic analysis dan spatial intelligence',
+        welcomeMessage: 'Mode Peta Lahan aktif. Analisis geografis, spatial productivity patterns, dan land optimization strategies.',
         sampleQueries: [
-            'Tampilkan peta produktivitas per blok',
-            'Visualisasi distribusi umur pohon',
-            'Blok mana yang berdekatan dengan area bermasalah?',
-            'Analisis topografi vs yield',
-            'Rekomendasi ekspansi area'
+            'Spatial productivity mapping - blok mana paling konsisten high-yield?',
+            'Geographic clustering analysis berdasarkan performance metrics',
+            'Optimal land use planning berdasarkan soil quality vs yield',
+            'Expansion opportunities berdasarkan proximity ke high-performing areas',
+            'Risk mapping: flood-prone areas dan mitigation strategies',
+            'Transportation optimization untuk reduce processing time'
         ],
-        contextPrompt: 'You are analyzing geographic and spatial data. Focus on land mapping, block layouts, spatial distributions, topography, and location-based insights.',
+        contextPrompt: 'You are analyzing geographic and spatial data for plantation optimization. Focus on spatial productivity patterns, land use optimization, geographic clustering, and location-based strategic recommendations.',
         quickInsights: [
-            'Overview Peta Blok',
-            'Hotspot Produktivitas',
-            'Area Bermasalah',
-            'Analisis Spasial'
-        ]
+            'Spatial Analysis',
+            'Performance Mapping',
+            'Land Optimization',
+            'Risk Zones',
+            'Expansion Plans'
+        ],
+        bspDomain: 'peta_lahan'
     },
     {
-        id: 'reports',
-        name: 'Laporan',
-        icon: '📊',
-        description: 'Generate dan ekspor laporan komprehensif',
-        welcomeMessage: 'Mode Laporan aktif. Generate laporan custom, ekspor data, dan create dashboards.',
+        id: 'laporan',
+        name: 'Laporan Executive',
+        icon: '📋',
+        description: 'Generate strategic reports dan executive insights',
+        welcomeMessage: 'Mode Laporan Executive aktif. Generate comprehensive reports, executive summaries, dan strategic analysis untuk management decision-making.',
         sampleQueries: [
-            'Buat laporan bulanan lengkap',
-            'Generate executive summary Q1',
-            'Ekspor data produksi ke Excel',
-            'Buat dashboard real-time',
-            'Laporan perbandingan YoY'
+            'Executive dashboard - KPI summary untuk board meeting',
+            'Monthly production report dengan variance analysis dan action items',
+            'Quarterly strategic assessment dan recommendations',
+            'Annual performance review dengan benchmarking',
+            'Crisis management report untuk operational issues',
+            'Investment proposal analysis untuk capacity expansion'
         ],
-        contextPrompt: 'You are helping generate comprehensive reports. Focus on data compilation, report formatting, insights summary, and export recommendations.',
+        contextPrompt: 'You are generating executive-level reports and strategic analysis. Focus on comprehensive insights, strategic recommendations, performance benchmarking, and management decision support with clear action items.',
         quickInsights: [
-            'Template Laporan',
-            'Quick Export',
-            'Scheduled Reports',
-            'Custom Dashboard'
-        ]
+            'Executive Summary',
+            'Strategic Analysis',
+            'Performance Report',
+            'Action Plan',
+            'Board Presentation'
+        ],
+        bspDomain: 'laporan'
     }
 ];
 
